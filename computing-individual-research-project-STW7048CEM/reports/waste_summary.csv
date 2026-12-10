@@ -1,0 +1,11 @@
+rule_id,rule,n_resources,n_resources_live,observed_cost_usd,annual_cost_usd,recoverable_observed_usd,recoverable_annual_usd,dedup_recoverable_usd,forward_recoverable_usd,confidence,remedy,dedup_recoverable_annual_usd,forward_recoverable_annual_usd,pct_of_bill
+R3,gp2 to gp3 EBS migration,263,263,140191.5,98403.65,29514.0,20716.56,29514.0,29514.0,high,rate,20716.56,20716.56,1.14
+R1a,commitment gap: EC2 Compute Savings Plan,2,2,4702.74,3300.96,1063.04,746.17,1449.6,1449.6,high,rate,1017.51,1017.51,0.06
+R8,load balancer carrying no measurable traffic,3,3,949.28,666.32,943.49,662.26,943.49,943.49,inferred,eliminate,662.26,662.26,0.04
+R2,idle public IPv4 address,9,9,561.6,394.2,561.6,394.2,561.6,561.6,certain,eliminate,394.2,394.2,0.02
+R4,cheaper same-spec current-generation instance,2,2,4702.74,3300.96,483.2,339.17,0.0,0.0,high,rate,0.0,0.0,0.0
+R5b,pure-allocation persistent flat resource,1114,939,425784.17,298867.74,0.0,0.0,0.0,0.0,inferred,eliminate,0.0,0.0,0.0
+R4-dropped,previous-generation instance families,0,0,0.0,0.0,0.0,0.0,0.0,0.0,dropped,"AWS's product_current_generation attribute marks 8 of the 8 instance types billed in this estate as current, and 0 as previous-generation, so the rule as specified selects nothing. Replaced by R4: a cheaper published alternative at identical vCPU and memory in the same region.",0.0,0.0,0.0
+R4-dropped-spot,modernising the spot fleet,0,0,0.0,0.0,0.0,0.0,0.0,0.0,dropped,"Spot prices are market-cleared, not list-derived. Across the 8 spot instance types billed here the effective hourly rate ranges from $0.0186 to $0.1406, and the ordering does not follow generation, so moving spot capacity between generations has no reliable rate remedy. Only on-demand hours are claimed under R4.",0.0,0.0,0.0
+R6-dropped,EBS volume outliving its parent instance,0,0,0.0,0.0,0.0,0.0,0.0,0.0,dropped,"The CUR carries no volume-to-instance attachment. The only available join is launch time, and it is not discriminating here: 900 of 900 volumes share a launch hour with at least one instance, because the estate churns instances continuously. Replaced by R6: frozen-size snapshots.",0.0,0.0,0.0
+R6-dropped-backup,backup retention sprawl,0,0,0.0,0.0,0.0,0.0,0.0,0.0,dropped,"Backup storage totals $0.00 across the window, which is immaterial against the bill, so no standing recoverable amount is claimed.",0.0,0.0,0.0

@@ -68,4 +68,14 @@ This module folder contains:
 * UV environment setup instructions
 * Datasets and generated results
 
+---
 
+### 6. **[Computing Individual Research Project – STW7048CEM](./computing-individual-research-project-STW7048CEM/README.md)**
+
+This module folder contains the code for the MSc thesis *Billing as Telemetry*:
+
+* The generator for the simulated AWS bill
+* Python code for the waste audit, the forecasts and the figures
+* Tests
+* Result files and figures
+* Setup instructions (UV)

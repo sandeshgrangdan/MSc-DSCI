@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.venv/
+
+# Generated data: rebuild with `make data` and `./run_pipeline.sh`
+data/
+*.duckdb
+
+# Private keys and local files
+.salt
+.env
+.DS_Store
