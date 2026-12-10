@@ -1,7 +1,7 @@
 """Tests for src/pseudonymise.py.
 
 The salt tests are the reason this file exists.  An empty or missing HMAC key
-would reduce the pseudonymisation to an unkeyed digest of the employer's
+would reduce the pseudonymisation to an unkeyed digest of real
 production identifiers, which is reversible by dictionary attack over the
 12-digit account-id space and would be a real disclosure.  Both conditions must
 raise rather than degrade quietly.
@@ -25,7 +25,7 @@ import src.pseudonymise as ps  # noqa: E402
 REAL_ACCOUNT_ID = "123456789012"
 # Deliberately fictional. The real brand literals live outside the source tree
 # (see LITERALS_PATH); planting a fake one here tests the same code path without
-# writing the employer's name into a file that could be published.
+# writing a real brand name into a file that could be published.
 FAKE_BRAND = "acmewidgetsglobal"
 
 
@@ -94,7 +94,7 @@ def test_verify_clean_detects_planted_brand_literal(tmp_path, monkeypatch):
     """A literal listed in LITERALS_PATH must be caught in a scanned file.
 
     The literals file is supplied by the test rather than read from the real
-    one, so the suite never needs the employer's actual brand name present.
+    one, so the suite never needs an actual brand name present.
     """
     literals = tmp_path / "literals.json"
     literals.write_text(json.dumps([FAKE_BRAND]))

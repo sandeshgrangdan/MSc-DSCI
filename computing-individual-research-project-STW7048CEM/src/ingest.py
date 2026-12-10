@@ -1,18 +1,16 @@
 """Phase 1 — ingest the CUR Parquet files into DuckDB, pseudonymised.
 
-Builds the analysis database for the selected estate (see ``src/config.py``) with:
+Builds the analysis database (see ``src/config.py``) with:
 
   cur_raw        external view over the Parquet files (nothing copied)
   cur            materialised, pseudonymised, typed analysis table
   account_map    raw account id -> A1..An alias  (PRIVATE, excluded from exports)
-  monthly_csv    the eight per-account monthly exports, for reconciliation
 
 Run:  python -m src.ingest
 """
 
 from __future__ import annotations
 
-import csv
 import glob
 import os
 from pathlib import Path
@@ -21,16 +19,10 @@ import duckdb
 
 from src.pseudonymise import pseudonymise
 
-ROOT = Path(__file__).resolve().parents[1]
-from src.config import DB_PATH, SOURCE, SOURCE_DIR
+from src.config import DB_PATH, SOURCE_DIR
 
 DATA_GLOB = SOURCE_DIR
-if SOURCE == "synthetic":
-    PRIMARY_REPORT = "synthetic_cur"
-    SECONDARY_REPORT = ""          # the simulation emits a single report
-else:
-    PRIMARY_REPORT = "opencost_cur_report_definition"
-    SECONDARY_REPORT = "CostVisualization"
+PRIMARY_REPORT = "synthetic_cur"   # the simulation emits a single report
 
 # Columns kept from the 186 available. The rest are product_* attributes that are
 # either constant, empty, or reconstructible; they stay reachable via cur_raw.
@@ -74,9 +66,7 @@ def parquet_files(report: str) -> list[str]:
             os.path.realpath(p)
             for p in glob.glob(str(DATA_GLOB / "**" / ext), recursive=True)
         }
-    if SOURCE == "synthetic":
-        return sorted(found)
-    return sorted(p for p in found if f"/{report}/" in p)
+    return sorted(found)
 
 
 def _column_expr(con: duckdb.DuckDBPyConnection, files: list[str]) -> str:
@@ -156,66 +146,19 @@ def pseudonymise_table(con: duckdb.DuckDBPyConnection, table: str) -> dict[str, 
     return alias
 
 
-def load_monthly_csv(con: duckdb.DuckDBPyConnection) -> int:
-    """The eight per-account monthly exports, long-format, for reconciliation.
-
-    These belong to the real estate, for which permission was withdrawn, so they
-    are loaded only when that estate is explicitly selected.  Under the synthetic
-    estate the table is created empty: a synthetic run must not carry withdrawn
-    data, even as a reconciliation side-table.
-    """
-    rows: list[tuple] = []
-    if SOURCE != "real":
-        con.execute(
-            "CREATE OR REPLACE TABLE monthly_csv "
-            "(account VARCHAR, period DATE, service VARCHAR, cost DOUBLE)"
-        )
-        return 0
-    for path in sorted((ROOT / "aws-cost").glob("*-costs.csv")):
-        account = path.stem.replace("-costs", "")
-        with path.open(encoding="utf-8-sig") as fh:
-            reader = list(csv.reader(fh))
-        header = [h.replace("($)", "") for h in reader[0]]
-        for row in reader[1:]:
-            period = row[0]
-            if period == "Service total":
-                continue
-            for idx in range(1, len(header)):
-                service = header[idx]
-                if service == "Total costs":
-                    continue
-                raw = row[idx] if idx < len(row) else ""
-                if raw not in ("", "0"):
-                    rows.append((account, period, service, float(raw)))
-    con.execute(
-        "CREATE OR REPLACE TABLE monthly_csv "
-        "(account VARCHAR, period DATE, service VARCHAR, cost DOUBLE)"
-    )
-    con.executemany("INSERT INTO monthly_csv VALUES (?, ?, ?, ?)", rows)
-    return len(rows)
-
-
 def main() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(DB_PATH))
 
     print("ingesting CUR parquet")
     n_primary = build(con, PRIMARY_REPORT, "cur")
-    n_secondary = build(con, SECONDARY_REPORT, "cur_secondary")
 
     print("pseudonymising")
     alias = pseudonymise_table(con, "cur")
-    if n_secondary:
-        pseudonymise_table(con, "cur_secondary")
     print(f"  {len(alias)} account(s) aliased: {', '.join(sorted(alias.values()))}")
-
-    print("loading monthly CSVs")
-    n_monthly = load_monthly_csv(con)
 
     print()
     print(f"cur            {n_primary:>12,} rows")
-    print(f"cur_secondary  {n_secondary:>12,} rows")
-    print(f"monthly_csv    {n_monthly:>12,} rows")
     print(f"-> {DB_PATH}")
     con.close()
 

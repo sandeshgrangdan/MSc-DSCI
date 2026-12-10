@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Run the whole analysis end to end against the selected estate.
+# Run the whole analysis end to end against the synthetic estate.
 #
-#   ./run_pipeline.sh              synthetic estate (the default, and what the
-#                                  thesis is built on)
-#   MSC_DATA_SOURCE=real ./run_pipeline.sh
-#                                  the real estate - permission was withdrawn,
-#                                  so this must NOT be used for submission
+#   ./run_pipeline.sh
 #
 # Every stage is idempotent: re-running rebuilds from the parquet source.
 # Generate that source first with:  python -m src.synth.generate
@@ -15,17 +11,9 @@ set -uo pipefail
 cd "$(dirname "$0")"
 . .venv/bin/activate
 
-export MSC_DATA_SOURCE="${MSC_DATA_SOURCE:-synthetic}"
 echo "=============================================================="
-echo " estate: $MSC_DATA_SOURCE"
 python -c "from src.config import DB_PATH, SOURCE_DIR; print(f'  database : {DB_PATH}'); print(f'  source   : {SOURCE_DIR}')"
 echo "=============================================================="
-if [ "$MSC_DATA_SOURCE" = "real" ]; then
-  echo
-  echo "  WARNING: the employer withdrew permission for this estate."
-  echo "  Results from it must not appear in the submitted thesis."
-  echo
-fi
 
 fail=0
 stage () {   # stage <label> <module>

@@ -2,13 +2,12 @@
 
 WHY THIS EXISTS
 ---------------
-The thesis was originally built on a real CUR extract from the student's
-employer.  The employer refused permission for its use.  The university accepts
-synthetic data, so the study is reproduced on a simulated estate.
+A real CUR is private business data.  The university accepts synthetic data,
+so the study is built on a simulated estate.
 
-Nothing here is fitted, calibrated, sampled or otherwise derived from the
-refused extract.  No distribution, rate, population size or mix below was
-estimated from it.  Every number is one of three things:
+Nothing here is fitted, calibrated, sampled or otherwise derived from any real
+bill.  No distribution, rate, population size or mix below was estimated from
+one.  Every number is one of three things:
 
   (a) a publicly documented AWS CUR column name or usage-type naming convention;
   (b) an approximate published AWS on-demand list price (ap-southeast-1), used
@@ -17,7 +16,7 @@ estimated from it.  Every number is one of three things:
   (c) MY OWN MODELLING ASSUMPTION about how a mid-size cloud estate behaves,
       recorded below.
 
-Consequently the estate this produces is NOT an imitation of the withdrawn one.
+Consequently the estate this produces is NOT an imitation of any real one.
 Its allocation/demand split, its concentration and its commitment mix are
 whatever these assumptions imply, and the thesis reports what it actually shows.
 

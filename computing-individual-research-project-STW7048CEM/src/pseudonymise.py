@@ -22,7 +22,7 @@ SALT_PATH = Path(os.environ.get("MSC_SALT_PATH", Path.home() / ".msc_pseudonym_s
 
 # Brand-bearing strings that must never reach the thesis or a public repo.
 #
-# These are held OUTSIDE the source tree, because writing the employer's bucket
+# These are held OUTSIDE the source tree, because writing real bucket
 # and brand names into a redaction list would publish the very strings the list
 # exists to suppress.  The file is a JSON array of strings, mode 600.
 LITERALS_PATH = Path(

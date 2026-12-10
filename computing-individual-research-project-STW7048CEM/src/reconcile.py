@@ -1,10 +1,13 @@
 """Phase 1 — cross-source reconciliation.
 
-Three independent records of the same spend exist:
+An estate can hold up to three independent records of the same spend:
 
-  cur            hourly, resource-level, 520 days   (opencost CUR)
-  cur_secondary  hourly, resource-level, 143 days   (CostVisualization CUR)
-  monthly_csv    monthly, service-level, 12 months  (Cost Explorer export)
+  cur            hourly, resource-level   (the main CUR)
+  cur_secondary  hourly, resource-level   (a second CUR export, if one exists)
+  monthly_csv    monthly, service-level   (a Cost Explorer export, if one exists)
+
+The simulated estate has only the first, so the two cross-checks are reported
+as unavailable.
 
 Agreement between them is the data-quality evidence for the thesis; disagreement
 is itself reportable.  Writes reports/reconciliation.csv.
@@ -91,7 +94,7 @@ def main() -> None:
                 "WHERE line_item_product_code=? AND line_item_usage_start_date BETWEEN ? AND ?",
                 [code, lo, hi],
             ).fetchone()[0]
-            record(f"CUR-vs-CUR {code}", "opencost", a, "costviz", b)
+            record(f"CUR-vs-CUR {code}", "cur", a, "cur_secondary", b)
 
     if not monthly:
         print("\nB. monthly Cost Explorer export - UNAVAILABLE on this estate")
